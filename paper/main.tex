@@ -1,0 +1,610 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}]{hyperref}
+\title{Exact Optimality and Rigidity of a Single Random Geometric Resetting Phase for Brownian Search (PC-90952)}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We settle OpenPhysics Commons problem PC-90952 by proving that the minimax competitive ratio $\rho$ over all admissible randomized (including arbitrarily correlated) resetting schedules for one-dimensional Brownian search at unknown distance equals the optimal single random geometric-phase cost $G = 1.7889124829163964300 \pm 3.15 \times 10^{-20}$, attained at the stationary logarithmic spacing $h^* = 0.47525051277599577023 \pm 4.21 \times 10^{-21}$. The proof combines a periodic reference survival potential, weighted telescoping over correlated schedules, analytic tail estimates for $c < -3$ and $c \ge 12$, and a rigorous ball-arithmetic certificate covering $c \in [-3, 12]$. We further prove quantitative asymptotic rigidity of minimizing schedules.
+\end{abstract}
+\section{Main Proof of Exact Optimality ($\rho = G$)}
+\section*{PC-90952. Optimality of a single random geometric phase}
+
+\textbf{No admissible schedule can beat the optimal random geometric phase.} The two infima coincide and a single geometric law attains them. The optimal value is in
+\(1.7889124829163964\pm 10^{-14}\).
+This proof uses an explicit interval calculation. Its finite checks are in \texttt{scripts/tables.py} and \texttt{scripts/finite.cpp}, with their error analysis in \texttt{CERTIFICATE.md}. The analytic estimates are in \texttt{TAILS.md} and \texttt{LARGE.md}.
+
+\subsection*{1. A reference schedule}
+
+Write \(y=x^2\). A free attempt of length \(ye^v\) has survival probability \(S(v)\) and mean elapsed time \(y A(v)\) including stops inside the attempt. By reflection and integration,
+\[
+ S(v)=\operatorname{erf}(e^{-v/2}/2),\qquad
+ A(v)=\int_{-\infty}^v e^zS(z)\,dz
+ =e^v S(v)+\frac{e^{v/2}}{\sqrt\pi}e^{-e^{-v}/4}
+ -\frac{1-S(v)}2.
+\]
+For a step \(h\) close to 0.47525, define
+\[
+ P_h(v)=\prod_{k\ge1} S(v-kh),\qquad
+ C_h(v)=\sum_{j\ge0}A(v+jh)\prod_{k=0}^{j-1}S(v+kh),
+ \qquad g(h)=\frac1h\int_{\mathbb R} P_h(v)A(v)\,dv.
+\]
+We use the identities \(P_h(v+h)=P_h(v)S(v)\) and
+\(C_h(v)=A(v)+S(v)C_h(v+h)\).
+The real bounds \(1-S(v)\le e^v\), \(S(v)\le.57e^{-v/2}\) and
+\(A(v)\le\min(e^v,1.2e^{v/2})\) give convergence. In particular \(P_h\) decays faster than any exponential at the right, and \(C_h(v)\le 10(1+e^{v/2})\). See LARGE \S 1 for elementary details.
+
+For a geometric schedule starting at phase \(U\), the total expected normalized cost conditional on \(U\) is \(C_h(hU-\log y)\). For \(a=-\log y\),
+\[
+ \frac1h\int_a^{a+h} P_h(v)C_h(v)\,dv
+ =\frac1h\int_a^\infty P_h(v) A(v)\,dv.
+\]
+As \(a\to-\infty\), the factor \(P_h\) on the left converges uniformly to 1 and \(C_h\) is bounded there. Thus one shared phase gives limit \(g(h)\).
+
+Fix a stationary point \(g'(h)=0\) in
+\(0.4752505127759957702332\pm 2\cdot10^{-21}\)
+as certified in CERTIFICATE \S 1. Put \(a=e^h-1\), \(g=g(h)\) and suppress the step subscript. We will prove the lower bound \(g\) for every admissible schedule. This also proves optimality among all steps, without assuming a shape for the cost curve.
+
+\subsection*{2. A potential depending on the entire survival profile}
+
+For a fixed deterministic schedule, place fictitious attempts of durations \(e^{-kh}\), \(k\ge1\), before the first real one. Use them only to multiply all actual costs by \(P(-\log y)\). Before trial \(i\), write
+\[
+ z_i=\log\big(1+a\sum_{j<i}t_j\big),\qquad
+ v=z_i-\log y,\qquad
+ p=P(-\log y)\prod_{j<i} S(\log(t_j/y)).
+\]
+Then \(1-p\le e^v/a\le2e^v\) by the union bound. For the next trial set
+\[
+ c=\log t_i-z_i,\qquad
+ r=e^c,\qquad \ell=\log(1+ar),\qquad
+ u=v+\ell,\quad w=v+c,\quad s=S(w).
+\]
+The updated variables are \(z_{i+1}=z_i+\ell\), \(u\), \(sp\). Define
+\[
+ d(v)=\tfrac32(e^{-v/5}+e^{v/2}),\quad
+ H=\sqrt P,\qquad
+ V_v(p)=(p-P(v)) C(v)-d(v)(\sqrt p-H(v))^2.
+\]
+The normalized trial cost plus the change of potential is
+\[
+ \Delta=p A(w)+V_u(sp)-V_v(p).
+\]
+Put \(X=d-C,\ Y=dH,\ Z=(d+C)P,\ T=\sqrt S\). Then
+\[
+ b=A(w)+X(v)-s X(u),\qquad n=Y(v)-T(w)Y(u),\qquad
+ \Delta=Z(v)-Z(u)-2n\sqrt p+b p.
+\]
+Whenever \(b>0\), this gives the history-independent lower bound
+\begin{equation*}
+\Delta\ge F(v,c):=Z(v)-Z(u)-n^2/b. \tag{1}
+\end{equation*}
+For \(c=0\), one has \(u=v+h\), \(b=d(v)-s d(u)\), \(n=bH(v)\), and
+\(F(v,0)=P(v)A(v)\).
+
+\subsection*{3. Checking the integral inequality}
+
+For all \(c\le12\) the estimates in TAILS and CERTIFICATE show \(b>0\). Write
+\[
+ I(c)=\int_{\mathbb R}F(v,c)\,dv-\ell g.
+\]
+First, \(I(0)=0\) and \(I'(0)=0\). To see the derivative identity, choose \(p_c(v)=P_\ell(v+c)\) in (1), so \(sp_c(v)=p_c(v+\ell)\). The potential at \(p_c\) is integrable on both ends by the bounds of \S 1. Its integral is invariant under translation. Thus \(I(c)\le \ell[g(\ell)-g(h)]\) for \(c\) close to zero, with equality at zero. The right side has zero derivative. Differentiability of the left side follows from the integrable linearization in TAILS. This proves the identity.
+
+We give the bounds from the finite checks and explain how the tails enter.
+
+\begin{itemize}
+\item On \(|c|\le 1/64\), the second derivative of \(\int_{-8}^8F(v,c)\,dv-\ell g\), divided by two, exceeds 0.018. The two discarded tails contribute at least \(-10^{-4} c^2\) after their constant and linear terms are removed. Hence \(I(c)\ge.017 c^2\).
+\item On \([-3,-1/64]\cup[1/64,12]\), split the parameter into the intervals used by \texttt{scripts/finite.cpp}. For each interval with right endpoint \(c_1\) put \(L=-7-\lceil\max(c_1,0)\rceil\). The check gives
+\end{itemize}
+\[
+ \int_L^8 F(v,c)\,dv+e^{L+c}-\ell g >1.29\cdot10^{-5}.
+\]
+The left tail differs from \(e^{L+c}\) by less than \(10^{-7}\), and the right tail has negative part below \(10^{-7}\).
+\begin{itemize}
+\item For \(c\le-3\), the check gives \(\int_{-7}^8F(v,c)\,dv-\ell g>.52 r\). The tails together cost at most \(2\cdot10^{-7}r\).
+\end{itemize}
+
+Consequently \(I(c)\ge0\) for all \(c\le12\). Also
+\begin{equation*}
+\sup_{c\le12}\frac1\ell
+ \int |e^{\epsilon v}-1|\, |F(v,c)|\,dv\longrightarrow0
+ \qquad(\epsilon\downarrow0). \tag{2}
+\end{equation*}
+Indeed the tail estimates supply an integrable majorant after division by \(\ell\), even after multiplication by \(1+e^{.001v}\). On bounded sets use continuity away from \(r=0\), and the divided differences in CERTIFICATE \S 4 near \(r=0\).
+
+For \(c>12\), apply LARGE (1) on \([-7-c,8]\) using \(1-p\le2e^v\). This gives the lower bound \(2(1-e^{-\epsilon\ell})/\epsilon+.01\) for the weighted integral of \(\Delta\) there. The same two tail bounds on \(F\) cost less than \(.001\), uniformly in \(c\) and \(0<\epsilon\le.001\). This step only uses (1) on the tails.
+
+Combining both ranges, there exists \(\eta_\epsilon\to0\), independent of the schedule, such that
+\begin{equation*}
+\int_{\mathbb R}e^{\epsilon v}\Delta\,dv
+ \ge (g-\eta_\epsilon)\frac{1-e^{-\epsilon\ell}}{\epsilon}.
+ \tag{3}
+\end{equation*}
+Here \((1-e^{-\epsilon\ell})/\epsilon\le\ell\), and \(g<2\).
+
+\subsection*{4. Passing to arbitrary randomization}
+
+For each deterministic realization multiply (3) by \(e^{-\epsilon z_i}\). The integration measure becomes \(y^{-\epsilon}d\log y\), with reversed orientation. Summing up to the first \(N\) real attempts telescopes on both sides. The initial potential vanishes. For each finite prefix all integrals exist. At large \(y\), \(1-p\le 2e^v\) gives integrability of the potential. At small \(y\), both \(p\) and \(P(v)\) decay faster than any power by the fictitious past.
+
+Let \(M(y)\) be the unmodified Brownian mean for that realization. It suffices to consider randomized laws for which \(R=\limsup_{y\to\infty}\mathbb E M(y)/y<\infty\). Then
+\[
+ J_\epsilon=\int_0^\infty y^{-\epsilon} P(-\log y)
+ \frac{\mathbb E M(y)}y\,d\log y<\infty,
+ \qquad \limsup_{\epsilon\downarrow0}\epsilon J_\epsilon\le R.
+\]
+For the small end use monotonicity of \(M(y)\) by coupling the same paths. For the large end use the defining upper bound for a limsup. Tonelli gives integrability for almost every realization at each fixed \(\epsilon\).
+
+Only the positive part of the terminal potential needs control. With \(p=p_N\), \(z=z_N\), and \(P_0=P(-\log y)\), failure throughout the real prefix gives
+\[
+ p\le P_0,\qquad p(e^z-1)\le a P_0 M(y).
+\]
+Thus \(V_v(p)^+\le p C(v)\) tends to zero for almost every \(y\), since \(z\to\infty\). \(\sqrt{1+t}\le1+\sqrt t\) gives an integrable bound \(10P_0(1+y^{-1/2}+\sqrt{a M(y)/y})\). This suffices for dominated convergence. The sum of the normalized costs increases to \(P_0 M(y)/y\) by independence and the elapsed-time formula, including the possibility of infinite elapsed time. Therefore (3) gives \(J_\epsilon\ge(g-\eta_\epsilon)/\epsilon\) after passage to the limit and expectation. Sending \(\epsilon\downarrow0\) proves \(R\ge g\). This argument averages over fixed targets with a common weight and never chooses a target from the random seed.
+
+Together with \S 1 this proves \(\rho=G=g\).
+
+
+\section{Analytic Tail Estimates}
+\section*{Tail estimates for the integral in (1)}
+
+Use the notation in PROOF. All absolute estimates of integrated errors below also hold with the weight \(e^{\epsilon v}\), \(0\le\epsilon\le.001\). Write \(f=d(u),\ H=H(v),\ Q=P(u)\), and put
+\[
+ B=A(w)+sC(u)-C(v),\qquad E=T(w)H-H(u).
+\]
+Expansion around the trial value \(\sqrt p=H\) gives
+\begin{equation*}
+F=P(v) A(w)+(sP(v)-Q)C(u)-f E^2
+ -\frac{(H B-f T(w)E)^2}{b},\qquad b=B+d(v)-fs. \tag{4}
+\end{equation*}
+At \(c=0\), both \(B\) and \(E\) vanish.
+
+\subsection*{1. The left tail}
+
+Write \(x=\max(v,w)\le-7\), \(m=\min(1,\ell)\). Then \(x-.5\le u\le x+.48\), \(m\ge.47\min(1,r)\), and \(f\le2e^{-x/5}\). For \(t\le-6.5\), each of
+\[
+ S(t)-1,\quad T(t)-1,\quad A(t)-e^t,\quad P(t)-1,\quad H(t)-1
+\]
+and its first two derivatives is bounded in absolute value by \(10^{-38}e^{4t}\). For details put \(q=e^{-t}/4\ge166\). The erfc bound, \(S'=-\sqrt{q/\pi}e^{-q}\) and \(S''=(q-1/2)S'\) give a bound \(10^{-43}e^{4t}\) for the first function and derivatives, since \(10^3 q^6 e^{-q}<10^{-43}\) there. Integrate \(A'=e^tS\) for the third. Sum the corresponding log bounds for the product with ratio \(e^{-4h}\), and use the chain rule for the square roots.
+
+Define the periodic function
+\[
+ J(t)=\sum_{j\in\mathbb Z}P(t+jh)A(t+jh)
+ =P(t)C(t)+\sum_{k\ge1}P(t-kh)A(t-kh).
+\]
+The series and its first derivative converge locally uniformly by the preceding estimates and \S 2. For \(t\le-6.5\) the last sum equals \(e^t/a\) up to \(10^{-36}e^{4t}\), including its derivative. In particular \(|J|\le11\). The interval check on \([-8,-7]\) in CERTIFICATE gives
+\(|C'(t)+e^t/a|<10^{-5}\). This covers a period. Therefore \(\sup|J'|<1.1\cdot10^{-5}\), and for \(t\le-6.5\)
+\[
+ C(t)=J(t)-e^t/a+R(t),\qquad
+ |R(t)|+|R'(t)|\le10^{-34}e^{4t}.
+\]
+In \(B\) the exponential terms cancel because \(e^w=(e^u-e^v)/a\). By periodicity,
+\(|J(u)-J(v)|\le1.1\cdot10^{-5}m\).
+For \(\ell<1\) estimate differences of the remainders and of \(H\) by their first derivatives times \(\ell\). For \(\ell\ge1\) use their endpoint bounds. Since \(e^{4w}\le e^{4x}\min(1,r)\), it follows that
+\[
+ |B|\le2\cdot10^{-5}m,\qquad
+ |E|+|sP(v)-Q|\le10^{-33} e^{4x}m.
+\]
+Over \([v,u]\), \(-d'(t)\ge.28 e^{-t/5}\). Integrating over just its first length \(m\) gives \(b\ge.2 e^{-v/5}m\). Now (4) implies
+\begin{equation*}
+|F-e^w|\le 3\cdot10^{-9} m e^{v/5}+10^{-30}m e^{3x}. \tag{5}
+\end{equation*}
+Its integral to any endpoint in the left tail is below \(10^{-7}\min(1,r)\), since \(m\le\min(1,r)\) and \(dx=dv\).
+
+For \(|c|\le1/64,\ v\le-8\), we also have
+\begin{equation*}
+F(v,c)-F(v,0)-c F_c(v,0)
+ \ge -c^2(2\cdot10^{-8}e^{v/5}+10^{-27}e^{3v}). \tag{6}
+\end{equation*}
+Indeed \(\ell'\in(0,1)\), \(0<\ell''\le1/4\), \(m>.45\), and the expansion of \(B\) gives \(|B_c|\le2\cdot10^{-5}\). Also \(|E_c|\le10^{-33}e^{4v}\). Bound the two squares in (4) by using their zeros at zero. For the first two terms in (4), \(A''(w)=e^w(S+S')\ge0\), while \(sP-Q\) has first and second derivatives bounded by \(10^{-32}e^{4v}\). Use \(sP-Q=0\) at zero and \(|C'|\le1\) on this left range to obtain (6). The same reasoning bounds the absolute linearization error by the displayed error plus \(2c^2e^v\). The linear coefficient is integrable.
+
+\subsection*{2. The right tail}
+
+For \(v\ge 8\), the first sixteen factors give
+\begin{equation*}
+P(v)\le.57^{16} e^{-8v+68h}\le10^{-17}e^{-8(v-8)}. \tag{7}
+\end{equation*}
+We list derivative bounds used below. For \(t\ge8\),
+\[
+ |P'|\le 3(1+t)P,\quad |P''|\le20(1+t)^2P,\quad
+ |C'|\le 2e^{t/2},\qquad |C''|\le 4 e^{t/2}.
+\]
+Indeed with \(q=e^{-z}/4\), the ratio \(|S'(z)|/S(z)\) is at most \(1/2\) by the integral for erf. For \(q\le1\), \(|S''|/S\le1/2\) as well. When \(q\ge1\), both ratios are at most \(2/q\), from \(S\ge.8\) and the explicit derivatives in \S 1. There are at most \((t+\log 4)/h\) factors of the first kind, and the sums for the latter are bounded by \(2/(1-e^{-h})\). Apply the product rule. For \(C\) differentiate the finite recursions, use \(C(t)\le5e^{t/2}\), \(|A'|,|A''|\le.57 e^{t/2}\), and \(S(t)e^{h/2}<.014\). These estimates pass to the series by local uniform convergence, also immediate from the product bound on successive nonnegative arguments.
+
+Since \(A\le 2e^{v/2}/\sqrt\pi\), one more recursion gives
+\[
+.25e^{v/2}\le X(v)\le d(v)\le 1.6e^{v/2},\qquad
+ |X'(v)|\le3e^{v/2}.
+\]
+In particular \(|X(u)-X(v)|\le 6e^{v/2}(e^{\ell/2}-1)\le 3ar e^{v/2}\).
+Also \(A(w)\ge s r e^v\). Thus
+\begin{equation*}
+b\ge (1-s)X(v)+ A(w)/2. \tag{8}
+\end{equation*}
+Both \(Y,Z\) decrease here. To see this, for each of the first 12 factors \(q\le e^{-8+12h}/4<.03\), so \(-S'/S\ge e^{-q}/2>.48\). This dominates the positive logarithmic derivatives of \(d\) and \(d+C\), which are at most.5 and 2 respectively. Furthermore
+\[
+ |Y(u)-Y(v)|\le 6(1+v)\min(1,\ell)e^{v/2}H(v)
+\]
+by the bounds on \(P'\) and \(d'\), using monotonicity of \(Y\) and a derivative bound on \([v,v+1]\) if \(\ell<1\). Splitting
+\(n=(1-T)Y(v)+T(Y(v)-Y(u))\) and using (8) gives
+\[
+ 0\le n^2/b\le
+ 21(1-s)e^{v/2}P(v)+144(1+v)^2\min(1,\ell)^2 P(v)/r.
+\]
+Since \(1-s\le\min(1,re^v)\), the negative part of \(F\) has weighted integral below \(10^{-7}\min(1,r)\) by (7). For the absolute majorant in (2), add \(Z(v)-Z(u)\), bounded for \(\ell<1\) by \(100\ell(1+v)e^{v/2}P(v)\) using the derivative bounds, and otherwise by \(Z(v)\).
+
+Finally for \(|c|\le1/64\), equation (4) gives
+\begin{equation*}
+|F(v,c)-F(v,0)-c F_c(v,0)|
+ \le 10^5 (1+v)^2 e^{v/2} P(v)c^2. \tag{9}
+\end{equation*}
+Here \(s<.02\), \(u<v+1\), \(b\ge.2e^{v/2}\).
+Use \(|B_c|\le 10e^{v/2}\), \(|E_c|\le 5(1+v)H(v)\), and the zeros at zero. For the first two terms, the first and second derivatives of \(sP(v)-Q\) are bounded by \(100(1+v)^2 P(v)\), so two differentiations suffice. These same estimates give an integrable linear term. By (7), (9) and (6), the combined integrated linearization error from the two tails is bounded below by \(-10^{-4}c^2\), as required.
+
+
+\section{Large-Shift Analytic Bound ($c \ge 12$)}
+\section*{PC-90952. Uniform estimate for long attempts}
+
+Let \(0.47\le h\le0.48,\ r=e^h-1,\ c\ge12,\ 0\le\varepsilon\le10^{-3}\). Use \(S(t)=\operatorname{erf}(e^{-t/2}/2)\) and
+\[
+ A(t)=\int_0^{e^t}\operatorname{erf}(1/(2\sqrt y))\,dy,\quad
+ P(t)=\prod_{k\ge1}S(t-kh),\quad
+ C(t)=\sum_{k\ge0} A(t+kh)\prod_{j=0}^{k-1} S(t+jh).
+\]
+Put \(d(t)=\frac32(e^{-t/5}+e^{t/2})\),
+\(W_t(p)=pC(t)-d(t)(\sqrt p-\sqrt{P(t)})^2\),
+\(\ell=\log(1+r e^c),\ u=v+\ell,\ w=v+c,\ s=S(w)\).
+Let \(p=p(v)\in[0,1]\) be measurable with \(p\ge1-2e^v\). Then
+\begin{equation*}
+\begin{split}
+ D&=p A(w)+W_u(sp)-W_v(p),\\
+ \int_{-7-c}^{8}e^{\varepsilon v}
+ [D+P(v)C(v)-P(u)C(u)]\,dv
+ &> 2\,\frac{1-e^{-\varepsilon\ell}}{\varepsilon}+0.01. 
+ \end{split}\tag{1}
+\end{equation*}
+The quotient at zero means \(\ell\).
+
+\subsection*{1. Bounds without truncating the geometric run}
+
+For \(x>0\), integration of the Gaussian tail gives
+\[
+ 4x^2\operatorname{erfc}(x)
+ \le4x e^{-x^2}/\sqrt\pi\le 4/\sqrt{2\pi e}<1.
+\]
+Consequently \(1-P(v)\le\sum_{k\ge1}e^{v-kh}=e^v/r\le2e^v\).
+The same union bound gives the hypothesis on \(p(v)\) whenever the sum of the previous dimensionless durations is at most \(e^v/r\). This includes a geometric virtual past with duration sum \(1/r\) before scaling by the target.
+
+From the integral formula and \(\operatorname{erf}(x)\le2x/\sqrt\pi\),
+\[
+ A(t)\le\min(e^t,1.2e^{t/2}),\qquad S(t)\le0.57 e^{-t/2}.
+\]
+The recursion \(C(t)=A(t)+S(t)C(t+h)\) gives \(C(t)\le5e^{t/2}\) for \(t\ge0\). Use induction on finite sums from the last term, since \(1.2+0.57\cdot1.28\cdot5<5\) and \(e^{h/2}<1.28\), then pass to the increasing limit. For \(t<0\) sum the attempts before the first nonnegative argument using \(A(t)\le e^t\). This gives
+\[
+ C(t)\le(1-e^{-h})^{-1}+5e^{h/2}<10.
+\]
+For \(t\ge4\) the integrated formula
+\(A(t)=e^t S(t)+e^{t/2}e^{-e^{-t}/4}/\sqrt\pi-(1-S(t))/2\)
+and \(\operatorname{erf}(x)\ge2xe^{-x^2}/\sqrt\pi\) imply
+\(A(t)\ge e^{t/2}-1/2\).
+
+\subsection*{2. Integrated estimate}
+
+After discarding two nonnegative terms, the integrand before weighting is bounded below by
+\begin{equation*}
+p A(w)+(P(v)-p)C(v)
+ -P(u)C(u)-d(u)\max\{s,P(u)\}. \tag{2}
+\end{equation*}
+Here \((\sqrt{sp}-\sqrt{P(u)})^2\le\max\{s,P(u)\}\).
+For \(v\ge0\), the first two terms together are nonnegative, since \(A(v+c)\ge C(v)\). For \(v<0\), the negative part of \((P(v)-p)C(v)\) is bounded by \(20e^v\). On \([-8,-1]\) use \(p\ge1-2e^v\) and \(w\ge4\) to retain
+\[
+ \int_{-8}^{-1} e^{\varepsilon v} p A(v+c)\,dv
+ \ge e^{c/2-0.008}
+ \left[2(e^{-1/2}-e^{-4})-\tfrac43(e^{-3/2}-e^{-12})\right]-\tfrac72
+ >0.86 e^{c/2}-4.
+\]
+For example \(e^{-1/2}>0.606,\ e^{-4}<0.019,\ e^{-3/2}<0.224,\ e^{-0.008}>0.992\) suffice.
+
+Since \(0.59<r<0.62\), we have \(c-1<\ell<c\) and \(-8<u<c+8\). For negative \(u\), the last two costs in (2) integrate without weights to at most
+\[
+ 80+\tfrac32[5(e^{8/5}-1)+2]<113.
+\]
+For positive \(u\), \(w\ge u\) and
+\(s,P(u)\le0.57 e^{h/2}e^{-u/2}\le0.75e^{-u/2}\).
+Hence those two costs sum to at most \(0.75(5+3)=6\) at each point. The weight never exceeds \(1.01\). The left hand side of (1) therefore exceeds
+\[
+ 0.86 e^{c/2}-4-1.01(20+113+6(c+8)).
+\]
+This is greater than \(2c+0.01\) at \(c=12\), using \(e^6>400\). Its derivative stays greater than 2. Finally \((1-e^{-\varepsilon\ell})/\varepsilon\le\ell<c\), proving (1) uniformly.
+
+
+\section{Finite Interval-Arithmetic Certificate ($c \in [-3, 12]$)}
+\section*{Finite verification for PC-90952}
+
+Use Python with python-flint, then a C++17 compiler with binary64, round-to-nearest, gradual underflow and assertions enabled.
+
+\begin{verbatim}
+python -B scripts/tables.py > coeffs.tmp
+clang++ -std=c++17 -O3 -ffp-contract=off scripts/finite.cpp -o verify.tmp
+./verify.tmp < coeffs.tmp
+\end{verbatim}
+
+The first program uses 144-bit Arb balls and real power series. The second program uses those enclosures for interval differentiation and integration. The checks below specify the numerical tolerances with slack.
+
+\subsection*{1. Bracketing a stationary step}
+
+Here are analytic error bounds for the infinite sums and products. They also apply to the Taylor tables. Take \(.475<h<.476\), \(z=x+iy\), \(|y|\le.75\), \(q=e^{-z}/4\). From the segment integral for erf,
+\[
+ |S(z)|\le\min(1.2,.57e^{-x/2}),\qquad
+ |A(z)|\le 1.2\min(e^x,e^{x/2}).
+\]
+For the first constant extend the integral of the absolute value to infinity, giving \((\cos.75)^{-1/2}<1.2\). For the second inequality use \(A'=e^z S\) and integrate horizontally from the left. Integrating the Gaussian horizontally to infinity also gives
+\[
+ |1-S(z)|\le \frac{\exp(-\Re q)}{\sqrt\pi\Re\sqrt q}.
+\]
+Consequently any partial product on a step lattice has modulus below 5. Indeed the sum of the last bounds over \(x\le-3\) is less than.04 by geometric comparison, and there are at most seven intermediate factors with \(-3<x<0\). Moreover \(S\) has no zeros in this strip. For \(|q|\ge2\) the tail estimate is below one. For smaller \(|q|\) the integral \(\int_0^1e^{-q s^2}ds\) has positive real part since \(2\sin(.75)<\pi/2\). The positive square roots on the real axis thus extend analytically, as do the corresponding products.
+
+Let \(D_h=\partial_h P_h\). The differentiated series giving \(D_h\) replaces one factor by \(-kS'(z-kh)\). Its modulus is bounded by \(200(4+x_+)^2\), including the other factors. Indeed \(|S'|\le1\) and for \(k>(x+3)/h\), \(|S'(z-kh)|\le.1 e^{-(kh-x-3)}\) by \(S'=-\sqrt{q/\pi}e^{-q}\) at the shifted argument. For \(x\ge13\) we may retain the decay of the first 26 factors. The bound for \(P\) is then \(5(.57)^{26}e^{-13x+175.5h}\). For \(D_h\) multiply \(200(4+x)^2\) by \((.57)^{25}e^{-12.5x+175.5h}\), allowing any one missing factor. These estimates justify differentiation and bound the horizontal integrals of the absolute values of
+\[
+ f_h(z)=P_h(z)A(z)/h,\qquad
+ \partial_h f_h(z)=(D_h(z)-P_h(z)/h)A(z)/h
+\]
+by \(10^{12}\) apiece throughout the strip.
+
+The full trapezoidal rule of mesh \(1/64\) for each integral has error at most
+\(2\cdot10^{12}/(e^{2\pi\cdot64/4}-1)\).
+Indeed periodize at this mesh and bound each nonzero Fourier coefficient by shifting its contour a distance \(1/4\) up or down. The exponential decay makes the Fourier series absolutely convergent. Removing the nodes at \(x\ge13\) costs less than \(10^{-30}\) by the 26-factor estimates. At nodes \(x<-7\) replace \(P A\) by \(e^x\) and \(D_h A\) by zero. This costs less than \(10^{-40}\) in the mesh sums by the same Gaussian tails, since \(e^{-x}/4>274\) there and \(q\) grows geometrically. On the remaining mesh the first omitted factor has real argument at most \(13-49h<-10\), so truncating after 48 costs less than \(10^{-40}\) as well. Total error is below \(10^{-29}\).
+
+The interval for \(h\) is the Arb ball constructed in \texttt{scripts/tables.py}, centered at \(0.4752505127759957702332\) with requested radius \(10^{-21}\). Outward rounding keeps it inside the stated radius \(2\cdot10^{-21}\). The endpoint computations give \(g'\) between \(-3.18\) and \(-3.16\) times \(10^{-21}\) at the left endpoint, and between \(3.15\) and \(3.17\) times \(10^{-21}\) at the right. Thus there is a stationary step in the ball. Throughout the ball, \(|g-1.7889124829163964|<10^{-14}\), and \(|e^h-1-.608417076047242|<10^{-14}\).
+
+\subsection*{2. Taylor enclosures}
+
+The eight functions tabulated at all multiples of \(1/16\) from \(-24\) through \(24\) are \(A,S,T,X,Y,Z,\ell,r\). They have modulus below \(10^{14}\) in every closed disc of radius.75 about a tabulation point. To check this, use the strip bounds in \S 1, \(\Re(1+ae^z)>1\), and \(|C(z)|\le100(1+e^{x/2})\). The last bound follows by summing the negative arguments using \(5\cdot1.2e^x\), then bounding the nonnegative series by \(5e^{x/2}\) as in LARGE \S 1, times the preceding product bound 5.
+
+In the future recursion in \texttt{scripts/tables.py}, the first omitted real argument is at least 26, and less than 52. On the disc the last 24 retained factors each have modulus at most \(.57e^{-(26-.75-24\cdot.48)/2}\). Multiply their product by 5 and the bound on the omitted \(C\). This gives a uniform error below \(10^{-60}\). For the history the first omitted real argument is below \(-9\), by the index formula and \(h>.475\). Even on the disc the omitted product differs from one by less than \(10^{-200}\), by the Gaussian estimate. The square root of this omitted product has the same bound up to a factor two. In particular, truncation affects each of the eight functions by less than \(10^{-50}\) on the disc and hence each Taylor coefficient through degree 32 by less than \(10^{-45}\). The printed binary64 radii include \(10^{-35}\) and dominate this uncertainty. Centers are converted back to Arb before evaluating the radius. The Python decimal outputs round-trip to binary64.
+
+At every evaluation \texttt{scripts/finite.cpp} checks that the distance from the tabulation point is below.099. For the Taylor coefficient of order \(j\) about the evaluation argument, the error from terms of degree above 32 is at most
+\[
+ 10^{14}\sum_{k\ge33}(.1/.75)^k \binom{k}{j} (.1)^{-j}.
+\]
+For \(j=0,1,2,3,4\) these are strictly below \(10^{-14},10^{-12},10^{-10},10^{-8},10^{-6}\), respectively, by the first term and a geometric bound. These amounts are added after Horner evaluation.
+
+For binary64 ball operations, the exact midpoint error in a single elementary operation is bounded by \(2^{-52}\) times the rounded magnitude plus \(10^{-300}\). For a quotient, if \(q\) denotes the exact quotient of the centers, the additional radius is at most \((r_x+|q|r_y)/(|m_y|-r_y)\). Products use \(r_x(|m_y|+r_y)+|m_x|r_y\). The code inflates both the radius calculation and the midpoint contribution with \(2^{-48}\), and adds \(10^{-270}\). This exceeds roundoff in the at most eight operations of any radius calculation. All divisors in use have magnitude above \(10^{-8}\). The cells, midpoints and mesh increments are dyadic. The final printed bounds below are rounded down with slack exceeding final scalar roundoff.
+
+The first independent check applies \(C'=d'-X'\) to every interval of width \(2^{-16}\) in \([-8,-7]\), bounding \(|C'+e^v/a|\) by \(4.72\cdot10^{-6}\).
+
+\subsection*{3. The central and intermediate parameters}
+
+Jets store derivatives divided by factorials. In \(v\), all shifted arguments have slope one. In \(c\) use the first two coefficients of \(\ell\) for \(u=v+\ell\) and slope one for \(w=v+c\). Every integration cell used to bound the second derivative also verifies positivity of \(b\) throughout the parameter interval.
+
+On \(|c|\le 1/64\), take intervals of width \(1/2048\) and integrate the interval for \(F_{cc}/2\) over \([-8,8]\) by direct enclosure on cells of width \(1/1024\). After subtracting \(g\ell''/2\), the lower bound is 0.01826.
+
+On each intermediate interval \([c_0,c_1]\), use the fixed left endpoint \(L\) of PROOF \S 3. For each endpoint in \(c\), integrate over \([L,8]\) by composite Simpson with panel length \(1/64\). The error in a panel average is bounded by its length to the fourth power times \(\sup|F_{vvvv}|/2880\), so 0.00834 times the fourth jet coefficient bound suffices as the multiplier of that power. Add \(e^{L+c}-g\ell\). The line between endpoint values is a lower bound for the corrected integral up to a subtraction of
+\[
+ (c_1-c_0)^2\max(0,\sup I_{\rm corrected}''/2)/4.
+\]
+To see this, subtract a quadratic with the upper second derivative and use concavity. Compute the upper bound on the half derivative by interval integration in \(v\) with width \(1/128\), adding.0005 for the exponential correction. The parameter steps are at most \(1/16\), reduced near zero as specified in the code. The lower bounds in increasing order of the five blocks are
+\[
+.03057,\quad.00001308,\quad.00001309,\quad.08861,\quad 2.6651.
+\]
+The smallest lower bound on \(b\) over all these checks exceeds.0062.
+
+\subsection*{4. Arbitrarily short attempts}
+
+Divide \(F\) and \(b,n\) in (1) by \(r\), using \(n^2/(rb)=(n/r)^2/(b/r)\). In the differences \([f(v)-f(u)]/r\) for \(X,Y,Z\), use \(-(\ell/r)f'([v,u])\). For example
+\[
+ b/r=A(w)/r+[(1-s)/r] X(u)- (\ell/r)X'([v,u]).
+\]
+Here expressions using interval arguments mean enclosures. With \(z=ar\), \(\ell/r=a(1-z/2+z^2/3+\theta)\), where \(|\theta|\le z^3/4<10^{-5}\). The program uses parameter widths \(1/16\) from \(-14\) to \(-3\) and direct integration of the enclosures over \([-7,8]\) on cells of width \(1/128\).
+
+For the remaining range \(0<r\le e^{-14}\), the interval \([0,10^{-6}]\) contains \(r\), and \([0,10^{-6}a]\) contains \(\ell\). Since \(v\le8\), \((1-S(w))/r\le e^{-e^{-8}/(4r)}/r<10^{-30}\), using the true upper endpoint \(e^{-14}\) in the last estimate. This also controls \((1-T(w))/r\). Moreover \(A(w)/r\) is between \(s e^v\) and \(e^v\). These estimates give the final parameter box. Over all boxes \(b/r>.1489\), and the integrated lower bound after subtracting \(g\ell/r\) exceeds 0.5243.
+
+
+\section{Quantitative Asymptotic Rigidity}
+\section*{Rigidity on every moving logarithmic window}
+
+This is a separate consequence of the strict estimates for PC-90952. For every admissible law with optimal limsup, the normalized mean has limit \(g\). Moreover the steps are asymptotically geometric on each moving window, in the following precise sense. Use \(z_i,c_i,\ell_i\) from PROOF \S 2, and put
+\[
+ Q(c)=
+ \begin{cases}
+ \ell\min(c^2,1),&c\le12,\\
+ e^{c/2},&c>12.
+ \end{cases}
+\]
+For any fixed \(A>0\),
+\begin{equation*}
+\lim_{s\to\infty}
+ \mathbb E\sum_{|z_i-s|\le A} Q(c_i)=0. \tag{1}
+\end{equation*}
+Here \(\ell_i=z_{i+1}-z_i\), so very short trials contribute in proportion to the logarithmic lengths they occupy. Formula (1) also rules out a second optimal geometric step.
+
+\subsection*{1. A translated weight}
+
+Put \(K(v)=P(v)A(v)\), \(\int K=hg\). Choose the constant
+\[
+ t=-\frac{1}{hg}\int v K(v)\,dv-h/2.
+\]
+Let \(f(x)=\operatorname{sech}((x-s)/L)\), where \(L\) is sufficiently large. We have \(|f'|\le f/L, |f''|\le f/L^2\) and \(f(z+x)/f(z)\le e^{|x|/L}\). There exist constants \(k>0,C<\infty\), independent of the schedule, \(s,L\), for which
+\begin{equation*}
+\int f(z-v)\Delta(v)\,dv
+ \ \ge\ (g-C/L^2)\int_0^\ell f(z+t+x)\,dx
+ +k f(z) Q(c). \tag{2}
+\end{equation*}
+Here \(z=z_i,\ c=c_i\), and the history is arbitrary.
+
+For \(c\le12\) use \(\Delta\ge F\). From TAILS and the divided differences in CERTIFICATE,
+\[
+ \sup_{c\le12}\ell^{-1}\int(1+v^2)e^{.001|v|}|F(v,c)|\,dv<\infty.
+\]
+This follows on the left from (5) and the bound \(r/\ell=O(1)\) in this range, and on the right from (7)--(8). The difference between the integral of \(F\) with weight and \(g\int_0^\ell f(z+t+x)dx\) is therefore
+\[
+ f(z) I(c)+ f'(z)J(c) + O(\ell f(z)/L^2),\qquad
+ J(c)=-\int v F(v,c)\,dv-g(\ell t+\ell^2/2).
+\]
+Our translation enforces \(J(0)=0\). The integrable linearization of TAILS, valid also with factor \(|v|\), gives \(J(c)=O(|c|)\) near zero. Elsewhere \(J(c)=O(\ell)\). Hence \(|J|\le C_1\sqrt{\ell Q(c)}\). The strict estimates of PROOF \S 3 give \(I(c)\ge k_1 Q(c)\) for a fixed \(k_1>0\) throughout this range. Complete the square using \(|f'|\le f/L\), and use that \(\ell f(z)\) is comparable with the translated integral for bounded \(\ell\). This proves (2).
+
+For \(c>12\) repeat LARGE \S 2. After division by \(f(z)\), the contribution on \([-7-c,8]\) is at least
+\[
+.86e^{c/2}-4-e^{(c+8)/L}\big(20+113+6(c+8)\big).
+\]
+Indeed the positive term uses only \([-8,-1]\), where the weight ratio is at least \(e^{-8/L}\). By (5), the left-tail negative error after weighting is at most \(10^{-6}e^{(c+8)/L}\), and \S 2 of TAILS bounds the right-tail negative error by \(10^{-6}\). The translated integral divided by \(f(z)\) is at most \(c e^{(|t|+c)/L}\). These bounds prove (2) uniformly for sufficiently large \(L\). To see uniformity, divide by \(e^{c/2}\). The negative terms after division are bounded by constants times polynomials of degree one times \(e^{-(1/2-1/L)c}\), each decreasing on \([12,\infty)\). At 12 the remaining margin is strictly positive for \(L=\infty\).
+
+\subsection*{2. Weighted lower bound and rigidity}
+
+Use the same fictitious past as in PROOF. The terminal bound there applies with \(f(\log y)\,d\log y\) in place of \(y^{-\epsilon}d\log y\), since this weight is integrable at the right and bounded on the left. Sum (2), use dominated convergence for the upper bound on the terminal potential, and take expectation. Writing
+\[
+ m(x)=e^{-x}\mathbb E T(e^{x/2}),\qquad
+ m_0(x)=P(-x)m(x),
+\]
+gives
+\begin{equation*}
+\int_{\mathbb R} f(x)m_0(x)\,dx\ge
+ (g-C/L^2)\int_t^\infty f(x)\,dx+
+ k\mathbb E\sum_i f(z_i)Q(c_i). \tag{3}
+\end{equation*}
+For any fixed \(L\), the integral of \(f(m_0-g)_+\) tends to zero as \(s\to\infty\). In fact \(m_0\) is bounded globally by monotonicity of the mean on bounded target intervals and fast decay of the fictitious survival factor. Also \(\limsup m_0\le g\). Translate the weight to apply dominated convergence. Since \(\int f=\pi L\), (3) now gives
+\[
+ \limsup_{s\to\infty}\left[
+ \int f(x)(g-m_0(x))_+\,dx
+ + k\mathbb E\sum_i f(z_i)Q(c_i)\right]\le C\pi/L.
+\]
+On \([s-A,s+A]\) the weight is at least \(\operatorname{sech}(A/L)\). Sending \(L\to\infty\) proves (1) and local vanishing of the integrated negative deficit. If \(m(x_n)\le g-\delta\) along a sequence tending to infinity, monotonicity gives \(m_0(x_n-b)\le e^b(g-\delta)\) for all \(b\ge0\). A fixed interval of small positive \(b\) contradicts the deficit conclusion. Thus \(m(x)\to g\).
+
+For a geometric schedule with step \(h'\), \(c_i\to \log((e^{h'}-1)/a)\) uniformly over the starting phase in the question, and \(\ell_i\to h'\). A window of radius \(2h'\) then contradicts (1) unless \(h'=h\).
+
+
+\section{Independent Analytic Review}
+\section*{Independent check of PC-90952}
+
+I checked PROOF and TAILS against the target-independent law in the question, including the auxiliary long-attempt bound. I found no obstruction to the claimed equality. The argument requires the finite certificate. I read the certificate and both programs to check their analytical inputs and outputs. I did not rerun the table generator or the finite verifier.
+
+\subsection*{Potential, choice of step and randomization}
+
+\begin{itemize}
+\item Reflection with variance \(2t\) gives exactly \(S\) in \S 1. Differentiating \(A\) gives \(e^v S(v)\) with zero left limit. This accounts for partial attempts. The fictitious prefix has total duration \(1/a\). Therefore the cumulative dimensionless duration before the current attempt is \(e^v/a\), and the Gaussian Mills bound gives \(1-p\le e^v/a\) even with arbitrarily many short trials.
+\item In the variable \(q=\sqrt p\), \(V_v(p)=-X(v)q^2+2Y(v)q-Z(v)\). Consequently the increment equals \(Z(v)-Z(u)+bq^2-2nq\). Its unconstrained minimum is a valid bound even when \(n/b\) lies outside \([0,1]\). At \(c=0\) the minimizing \(q\) is \(H(v)\). Substitution gives \(P(v)A(v)\).
+\item For the derivative test the comparison profile is \(P_{\ell}(v+c)\). It evolves under the physical survival factor and the new coordinate shift. At the left end its deficit and that of \(P_h\) are \(O(e^v)\) uniformly near \(c=0\). Thus even \(d(v)\) times the squared square-root difference is integrable. At the right both profiles decay faster than every exponential. Translation cancels the integrated potential exactly. The upper comparison has derivative \(\ell'(0)h g'(h)=0\), so the stationary step suffices without any global optimization assumption.
+\item With \(z_i-\log y=v\), the common measure after multiplying by \(e^{-\epsilon z_i}\) is indeed \(y^{-\epsilon}d\log y\), reversing the endpoints. The terminal bound follows from \(p^2(e^z-1)\le aP_0^2 M(y)\). For finite limsup, the expectation of the majorant is integrable at large \(y\) by Jensen and at small \(y\) by monotonicity and the fast decay of \(P_0\). Since \(z_N\to\infty\), the positive part tends to zero almost everywhere. No interchange of a target-dependent random choice and a supremum occurs. The divergent sum assumption ensures that a failure on every trial has infinite cost.
+\end{itemize}
+
+\subsection*{Tail estimates and interfaces}
+
+\begin{itemize}
+\item Expansion around \(H(v)\) yields \(bH-n=HB-fT E\), verifying the sign in (4). On the left \(u-x\) lies between \(\log a>-.5\) and \(h<.48\). The derivative \(S''=(q-1/2)S'\) and \(q\ge166\) give the stated Gaussian errors. The periodic sum \(J\) converges with its first derivative, since its two tails have geometric and faster-than-exponential decay. Every residue class occurs in \([-8,-7]\). The certified bound on \(C'+e^t/a\) therefore controls \(J'\) globally. This step is needed for \(\ell\downarrow0\).
+\item In \(B\) the exponential terms cancel identically. The remaining ripple is bounded by \(1.1\cdot10^{-5}m\) using a period when \(\ell>1\). Integrating \(-d'\) for length \(m\) contributes at least \(.28e^{-.2}m e^{-v/5}\), enough for the lower bound on \(b\). The leading square in (4) costs at most \((2\cdot10^{-5})^2 m e^{v/5}/.2\) up to negligible Gaussian terms. Integrating (5) gives less than \(10^{-7}\min(1,r)\). In (6) both squares start at zero, \(A''\ge0\), and the term involving \(C(u)\) uses only its first derivative because \(sP-Q\) vanishes at zero.
+\item For \(v\ge8\) the exponent from the product of sixteen factors is \(-8v+68h\). The first twelve have individual negative log slopes exceeding.48. The bounds on \(P',P''\) use a summable geometric tail in \(1/q\). From \(A(w)\ge sre^v\), the cost \(3asre^{v/2}\) of changing \(X\) absorbs into \(A(w)/2\). In (8), use the first part of the lower bound on \(b\) for the factor \(1-T\) and the second part for \(T(Y(v)-Y(u))\). The constants obtained are \(2(1.6)^2/.25<21\) and \(4\cdot6^2=144\). Here \(m^2/r\le\min(1,r)\). With weight \(e^{.001v}\), (7) makes the two integrated costs less than \(10^{-10}\min(1,r)\). The right side of (9) integrates to less than \(10^{-8}c^2\). This leaves room in the claimed \(10^{-4}c^2\) two-tail lower bound.
+\item The finite intermediate check uses a common left endpoint over each parameter cell, so there is no derivative of a moving integration boundary. The correction contributes at most \(e^{-7}/2<.0005\) to the half second derivative. On the extreme short interval the worst erfc exponent is \(e^6/4>100\) at \(v=8,c=-14\). The bound divided by \(r\) improves as \(r\) decreases. Thus the finite checks and the analytic tails meet with slack. In the long-attempt region the discarded terms in LARGE are nonnegative. Its positive term on \([-8,-1]\) dominates the linear loss already at \(c=12\). No positivity assumption on \(b\) in that middle region is needed.
+\end{itemize}
+
+\subsection*{Additional rigidity claim}
+
+I checked RIGIDITY separately. The shift \(t=-\int vK/(hg)-h/2\) cancels the first moment of the weighted comparison at \(c=0\). The remaining linear error in \(c\) absorbs into the strict quadratic gap, with loss \(O(\ell f(z)/L^2)\). The translated left tail is still integrable for \(L>1000\). On long steps the losses divided by \(e^{c/2}\) decrease uniformly for large \(L\). The limits must be taken first in window center \(s\), then in \(L\), as written. The deficit of the actual mean persists over a left interval by monotonicity. This establishes the asserted rigidity in logarithmic length, allowing short attempts of negligible total length.
+
+
+\section{Independent Phase and Rigidity Review}
+\section*{PC-90952. Independent review of the integral proof}
+
+I checked PROOF , TAILS, CERTIFICATE  and RIGIDITY against the listed question. The first sentence of PROOF has since been clarified. The separate large-parameter estimate LARGE is my contribution. Its \(r\) is \(a\) in PROOF, and its corrected integrand is precisely \(\Delta\) there. I found no blocking error.
+
+\subsection*{1. Global arguments}
+
+Reflection at positive distance \(x\) with variance \(2t\) gives the survival \(\operatorname{erf}(x/(2\sqrt t))\). Integration before the planned reset gives \(A\) with the negative half-erfc term. Multiplying by the fictitious survival scales down every real cost by the same positive function of the target. The total prior duration after adding the fictitious past is \(e^{z_i}/a\). This yields the stated union bound without assuming any order on the real attempts.
+
+With \(H=H(v)\) and \(T=T(w)\), substitution of \(\sqrt p=H+\eta\) into the potential increment gives the coefficients
+\[
+ 1:\ P(v)A(w)+(sP(v)-P(u))C(u)-d(u)(TH-H(u))^2,\qquad
+ \eta:\ 2HB-2d(u)T(TH-H(u)),\qquad
+ \eta^2:\ b.
+\]
+This verifies the minimum in TAILS (4), including the sign of its mixed term. The first derivative at \(c=0\) can be checked without differentiating the minimizer. The comparison family \(P_\ell(v+c)\) advances to \(P_\ell(v+\ell+c)\) on failure. The two potential integrals cancel under translation, and the integral of its cost is \(\ell g(\ell)\). At zero there is equality pointwise. The two-sided derivative of the lower envelope thus equals the derivative of this majorant. The integrable linearization bounds justify the derivative.
+
+At fixed finite prefix, terminal failure implies the entire prefix was consumed. Therefore \(p(e^{z_N}-1)\le aP_0 M(y)\). With \(p\le P_0\), this bounds the growing term \(p e^{v/2}\) by \(P_0(y^{-1/2}+\sqrt{aM(y)/y})\). It tends to zero for fixed \(y\) and finite \(M(y)\) as \(z_N\to\infty\). Finite limsup and monotonicity supply finite mean at each positive target. Tonelli and the factor \(P_0\) give an integrable envelope even at small targets. Discarding the negative terminal part has the correct direction. The weighting and telescoping therefore allow arbitrary correlations among times, and the target integration is independent of the realized seed.
+
+\subsection*{2. Tails and numerical inequalities}
+
+For the actual narrow step bracket \(\log a>-.497\), so \(\max(v,w)-.5<u\le\max(v,w)+.48\). On the left, the periodic identity for \(J\) follows by expanding \(P C\) forward. Differentiating its past term gives \(e^v/a\) up to the stated superexponential bound. Thus \(B\) contains only the small periodic difference and negligible errors. On \([v,u]\), \(-d'\ge.28e^{-t/5}\) in the stated range. After integrating over the first \(m=\min(1,\ell)\), the division by \(b\) in the square costs at most \(5e^{v/5}/m\). In particular the leading squared error is bounded by \(2\cdot10^{-9}m e^{v/5}\). The first derivatives of both squared numerators suffice near zero since their values at zero vanish.
+
+At the right endpoint the 16-factor estimate at \(v=8\) gives less than \(2.17\cdot10^{-18}\). In (8) the shift term is at most \(3ars e^{v/2}\le A(w)/2\), including small \(r\). Bounding the two squared parts of \(n\) separately with twice their squares gives the constants \(2(1.6)^2/.25<21\) and \(4\cdot6^2=144\). The first bound with \(1-s\le\min(1,re^v)\) and the second with \(m^2/r\le\min(r,1)\) allow division by \(\ell\) near zero. The moment bound for the translated weight also follows, since the slowest exponential on the left is \(e^{v/5}\). The right-hand linearization in (9) is integrable with ample margin.
+
+I read \texttt{scripts/finite.cpp} and \texttt{scripts/tables.py} against the certificate. In the Taylor bound the five geometric sums for orders 0 through 4 are less than \(1.54\cdot10^{-15},5.08\cdot10^{-13},8.17\cdot10^{-11},8.49\cdot10^{-9},6.40\cdot10^{-7}\). The first omitted history argument is below \(-9.47\), and the omitted forward term starts between \(28.2\) and \(50.66\). The half-second-derivative estimate includes the \(e^{L+c}/2\) correction, bounded by.0005. I did not regenerate the full interval tables here. Their reproduction is documented separately in \texttt{audit/INTERVAL\_REVIEW.md}.
+
+\subsection*{3. Translation and rigidity}
+
+The translation \(t\) in RIGIDITY makes the linear term \(J(0)\) vanish. The positive quadratic cost near zero and the first-moment bound permit completing the square with a uniform loss \(O(\ell f(z)/L^2)\) for \(c\le12\). For larger \(c\), the growing factor \(e^{(c+8)/L}\) in the negative bound from LARGE loses to \(e^{c/2}\) uniformly, already with positive slack at 12 for large \(L\). The translated interval integrals telescope with lower endpoint \(t\). For each fixed \(L\), the contribution of \(m_0-g\) where positive vanishes by dominated convergence after translation. Sending \(L\) to infinity afterwards gives local integral control. A fixed deficit of \(m\) would persist on a fixed interval immediately to the left by monotonicity of the unnormalized mean. This proves the limit and the stated weighted rigidity without interchanging the two window limits.
+
+\subsection*{4. Independent numerical tests}
+
+scripts/phase\_check.py integrates the forward recurrence over one random starting phase by Gauss--Legendre quadrature at 60 decimal digits. It treats all earlier fictitious periods as exhausted and adds their integrated time. The offsets are perturbations of each logarithmic gap about \(h_0=0.4752505127759957702332\). This is a numerical diagnostic, separate from the analytic and interval proof.
+
+At \(h_0\pm10^{-21}\), the cost was \(1.78891248291639643002387013952\) to the shown precision. The derivatives were respectively \(-3.16899197671\cdot10^{-21}\) and \(3.15676239781\cdot10^{-21}\). Increasing the order from 16 to 32 changed the cost and derivative by at most \(4.72\cdot10^{-37}\).
+
+\begin{center}\small\begin{tabular}{|l|l|}\hline
+Periodic gap offsets & Excess over reference \\ \hline
+\(0.01,-0.01\) & \(4.76604204\cdot10^{-6}\) \\ \hline
+\(0.2,-0.2\) & \(0.00189895326\) \\ \hline
+\(0.4,0,-0.4\) & \(0.00607723289\) \\ \hline
+\(-0.4,0,0.4\) & \(0.00746930290\) \\ \hline
+\(0.8,-0.4,-0.4\) & \(0.02086361495\) \\ \hline
+\end{tabular}\end{center}
+
+
+\section{Independent Interval Certificate Reproduction}
+\section*{PC-90952 independent review of the interval certificate}
+
+The problem statement for PC-90952 asks for equality of the infimum over arbitrary randomized schedules and the single random geometric phase. The argument covers this question, including correlated schedules, a target fixed independently of the seed, and cost up to the first hit. I found no obstruction in the numerical proof or its analytic application. This review does not address the separate rigidity extension.
+
+Prior submissions \#9146 (lower bound 1.636) and \#9389 (lower bound 1.788912) both leave the exact equality G = rho open. The conclusion checked here establishes exact equality.
+
+\subsection*{Reproduction}
+
+I regenerated every coefficient with Python 3.12.13 and python-flint 0.9.0, without using a previously produced table. The SHA-256 of the output was \texttt{74020445715e62d61f90f3d5c1a97494145158e42dfe7779438e3e1fcbd5c396}. I compiled with \texttt{clang++ -std=c++17 -O3 -ffp-model=strict}, with assertions enabled. A second build doubled the binary64 padding from \(2^{-48}\) to \(2^{-47}\) and multiplied every Cauchy allowance by 1.125. Both builds passed.
+
+\begin{center}\small\begin{tabular}{|l|l|l|}\hline
+Quantity & Strict build & Increased error allowances \\ \hline
+Left ripple derivative bound & 0.0000047150286 & 0.0000047150288 \\ \hline
+Divided short-time bound & 0.52430459 & 0.52430459 \\ \hline
+Central half-curvature & 0.018263584 & 0.018263583 \\ \hline
+Smallest intermediate lower bound & 0.000013087315 & 0.000013087309 \\ \hline
+Smallest intermediate denominator & 0.0062164027 & 0.0062164027 \\ \hline
+\end{tabular}\end{center}
+
+These runs reproduce the supplied algorithm and test its tolerance. They share the analytic estimates and the arithmetic implementation. I checked those separately below.
+
+\subsection*{Infinite products and differentiated quadrature}
+
+In the strip of half-width.75, put \(q=e^{-z}/4\). The two bounds for the survival function follow by integrating along the radial segment in the error function. The horizontal ray for the complement gives the stated bound with \(\Re\sqrt q\) in the denominator. For \(|q|\ge2\) this bound is less than one. For \(|q|<2\) the integral after factoring out \(\sqrt q\) has positive real part. This supplies the analytic square roots. The intermediate segment of width 3 contains at most seven lattice factors and \(1.2^7e^{.04}<5\). The same estimate applies to a product missing one factor.
+
+The derivative term in the Python recursion is \(-kS'(v-kh)/S(v-kh)\), including the correct sign and factor from the chain rule. Differentiating the global prefactor contributes \(-1/h\) to the logarithmic derivative. The geometric replacement for nodes strictly left of \(-7\) sums to \(e^{-7}/(e^{1/64}-1)\) before multiplying by the mesh. Its derivative only comes from the global prefactor. The first omitted history argument on the retained mesh is smaller than \(-10\).
+
+Retaining the first 26 factors at the positive end gives the exponent \(-13x+175.5h\). Losing one gives the conservative replacement \(-12.5x+175.5h\). Including the polynomial derivative cost and the growth of \(A\), their mesh tails from 13 are below \(10^{-30}\). The contour shift by 1/4 yields a trapezoid error below \(5\cdot10^{-32}\) even using \(10^{12}\) for the integral norm. These errors are well below the opposite endpoint derivative signs, approximately \(-3.169\cdot10^{-21}\) and \(3.157\cdot10^{-21}\). The full bracket calculation encloses the cost and does not require uniqueness of the root.
+
+\subsection*{Taylor truncation and floating-point operations}
+
+The index formulas imply that the first omitted future center lies in \([28.2,50.656]\) for every table entry, and that every omitted history center is at most \(-9.475\). On the radius-.75 discs the 24 final small survival factors dominate the growth of the omitted cost. The history Gaussian bound remains below \(10^{-200}\). The finite history square root agrees with the real-positive analytic branch. The bound \(10^{14}\) for the eight functions is conservative even at \(x=24.75\). For the logarithm, \(\Re(1+ae^z)>1\) fixes the branch throughout the strip.
+
+I recomputed the Cauchy remainder bounds using first index 33 and geometric ratio \((.1/.75)34/(34-j)\). For \(j=0,\ldots,4\) the respective upper bounds are
+\[
+ 1.532\cdot10^{-15},\quad 5.078\cdot10^{-13},\quad
+ 8.166\cdot10^{-11},\quad 8.483\cdot10^{-9},\quad
+ 6.399\cdot10^{-7}.
+\]
+Each fits its allowance. Every lookup checks the smaller.099 offset. The center is converted back to Arb when computing each serialized radius, so conversion error is included. The added \(10^{-35}\) covers the analytic truncation of the coefficients.
+
+The binary64 code evaluates a midpoint plus a nonnegative radius. Product propagation includes the product of radii. The exact quotient error from interval inputs uses the full distance of the denominator ball from zero. Rounding the quotient in the radius calculation is covered by the \(2^{-48}\) inflation, exceeding the accumulated error from the short positive arithmetic chain. The additive term handles subnormal errors. The small-parameter denominators in the ordinary divided boxes stay above \(10^{-8}\). The box reaching zero uses analytic bounds instead of division by that interval. The tests of endpoint margins have slack far above one final rounding error.
+
+\subsection*{Integration and tails}
+
+The descending Horner loop stores normalized derivatives. In the parameter loop, composing with \(u=v+\ell(c)\) correctly adds the first derivative times the second jet of \(\ell\), and the second jet times \((\ell')^2\). The old arguments remain constant in this loop. The middle integration uses the fourth jet, so the Simpson multiplier is \(24/2880=1/120<.00834\). The subtraction for endpoint interpolation uses the upper half-curvature times width squared divided by four. The fixed left endpoint on each parameter interval ensures \(e^{L+c}/2<.0005\). Adjacent dyadic intervals cover both intermediate ranges, including their common endpoints with the central and short boxes.
+
+In the short-time branch the divided differences use an interval containing the entire segment from \(v\) to \(u\). For \(r\le e^{-14}\), \(w\le-6\), the function \(e^{-e^{-8}/(4r)}/r\) is increasing on the interval, and evaluating at the true endpoint gives less than \(10^{-30}\). The larger computational interval up to \(10^{-6}\) only supplies the shift and the logarithmic factor. The omitted fourth term of the logarithm divided by its argument is bounded by \((ae^{-3})^3/4<10^{-5}\).
+
+I expanded the quadratic at \(\sqrt p=H(v)\) independently. Its residual linear coefficient divided by two is \(HB-fTE\), with the notation of TAILS (4). At \(c=0\) both residuals vanish. On the left the term \(e^w\) cancels the difference of the two history exponentials because \(e^u-e^v=ae^w\). The periodic derivative estimate covers more than one full period. Integrating \(-d'\) over the initial length \(m\) gives the required positive lower bound on \(b\), including for arbitrarily large shifts.
+
+On the right, \(A(w)\ge s r e^v\) absorbs \(s|X(u)-X(v)|\) with more than a factor of two. The first sixteen survival factors give the stated bound at 8 and exponential slope at least 8 thereafter. Splitting the numerator at \(T(w)Y(v)\) yields constants \(2(1.6)^2/.25<21\) and \(4\cdot6^2=144\). In the weighted estimate use \(1-s\le r e^v\) for small \(r\) and \(\min(1,\ell)^2/r\le\min(1,r)\). The quadratic tail remainders after linearization integrate to less than the claimed \(10^{-4}c^2\). Thus both tails fit the computed margins.
+
+Finally, the large-shift argument uses the actual survival profile on its finite window. The bound there applies before minimization, so no positivity of the quadratic coefficient inside that window is assumed. For ordinary shifts the reference profile \(P_{\ell}(v+c)\) translates under the survival update, giving tangency at zero. The integrated inequality telescopes after multiplication by \(e^{-\epsilon z_i}\). The terminal positive part is controlled by prefix failure times the total duration spent, with the fictitious survival factor retained. This permits integration before averaging schedules, as required by the fixed-target quantifier.
+
+\end{document}

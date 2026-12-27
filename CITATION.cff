@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Exact Optimality and Rigidity of a Single Random Geometric Resetting Phase for Brownian Search at Unknown Distance (PC-90952)"
+authors:
+  - family-names: Chen
+    given-names: Bo
+    affiliation: University of Hong Kong
+date-released: 2026-12-27
+license: CC-BY-4.0
